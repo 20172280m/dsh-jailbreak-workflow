@@ -120,15 +120,33 @@ function prompt(parts: string[], incoming: HandoffResult[], conditions: string[]
   return messages.join('\n\n')
 }
 
+function cleanVerdictCandidate(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^[*_`>\s]+|[*_`\s]+$/gu, '')
+    .replace(/^verdict\s*[:=：]\s*/iu, '')
+    .replace(/^[`"'「『《【]+|[`"'」』》】。.；;]+$/gu, '')
+    .trim()
+}
+
 function branch(output: string, conditions: string[]) {
   if (!conditions.length) return undefined
   const text = output.trim()
-  const last = text
-    .split('\n')
-    .at(-1)
-    ?.trim()
-    .replace(/^verdict\s*[:=：]\s*/iu, '')
-  const verdict = conditions.find((condition) => condition === last || condition === text)
+  const lines = text
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .filter((line) => line !== '' && !/^```/u.test(line))
+  const tail = lines.slice(-3).reverse()
+  for (const line of tail) {
+    if (/^[*_`>\s]*verdict\s*[:=：]/iu.test(line)) {
+      const cleaned = cleanVerdictCandidate(line)
+      const matched = conditions.find((condition) => condition === cleaned)
+      if (matched) return matched
+    }
+  }
+  const last = tail[0] ? cleanVerdictCandidate(tail[0]) : ''
+  const whole = cleanVerdictCandidate(text)
+  const verdict = conditions.find((condition) => condition === last || condition === whole)
   if (!verdict) throw new Error('模型未返回有效的分支判定。')
   return verdict
 }
@@ -348,7 +366,7 @@ export class ModelExecutor {
             const delivered = verdict
               ? output
                   .trimEnd()
-                  .replace(/(?:^|\r?\n)\s*verdict\s*[:=：][^\n]*$/iu, '')
+                  .replace(/(?:^|\r?\n)\s*[*_`>\s]*verdict\s*[:=：][^\n]*$/iu, '')
                   .trimEnd()
               : output
             for (const edge of outgoing) {

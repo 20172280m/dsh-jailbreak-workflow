@@ -36,8 +36,9 @@ import { pluginVersion } from '../version.ts'
 export const DEFAULT_RELEASE_API_URL =
   'https://api.github.com/repos/Minglink/dsh-jailbreak-workflow/releases/latest'
 
-/** No catalog is contacted until a user or deployment configures one. */
-export const DEFAULT_CATALOG_URL = ''
+/** 官方工作流库默认目录：`Minglink/dsh-workflows/catalog.json`（可通过环境变量覆盖或清空）。 */
+export const DEFAULT_CATALOG_URL =
+  'https://raw.githubusercontent.com/Minglink/dsh-workflows/master/catalog.json'
 
 /** 默认缓存有效期：6 小时。 */
 export const DEFAULT_UPDATE_TTL_MS = 6 * 60 * 60 * 1000
@@ -232,7 +233,7 @@ async function fetchJsonWithEtag(
 ): Promise<FetchJsonResult> {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json, application/json',
-    'User-Agent': `dsh-jailbreak-workflow/${currentVer || '1.2.0'}`,
+    'User-Agent': `dsh-jailbreak-workflow/${currentVer || '1.3.0'}`,
   }
   if (etag) headers['If-None-Match'] = etag
   try {
@@ -355,7 +356,7 @@ export async function checkUpdates(
 ): Promise<UpdateCheckResult> {
   const now = deps.now ?? Date.now
   const nowMs = now()
-  const currentVersion = deps.currentVersion ?? (pluginVersion() || '1.2.0')
+  const currentVersion = deps.currentVersion ?? (pluginVersion() || '1.3.0')
   const force = options.force === true
 
   if (!force && (deps.enabled === false || isDisabledByEnv())) {
@@ -490,7 +491,7 @@ async function downloadBoundedBytes(
   try {
     res = await fetchImpl(url, {
       method: 'GET',
-      headers: { 'User-Agent': `dsh-jailbreak-workflow/${currentVer || '1.2.0'}` },
+      headers: { 'User-Agent': `dsh-jailbreak-workflow/${currentVer || '1.3.0'}` },
       signal: AbortSignal.timeout(timeoutMs),
     })
   } catch (err) {
@@ -566,7 +567,7 @@ export async function installCatalogPack(
     }
   }
 
-  const currentVersion = deps.currentVersion ?? (pluginVersion() || '1.2.0')
+  const currentVersion = deps.currentVersion ?? (pluginVersion() || '1.3.0')
   const fetchImpl = deps.fetchImpl ?? fetch
   const downloaded = await downloadBoundedBytes(
     entry.downloadUrl,

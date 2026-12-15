@@ -9,7 +9,11 @@ import {
   useState,
 } from 'react'
 import {
+  ANTHROPIC_BASE,
+  GEMINI_BASE,
+  isLocalBaseUrl,
   type ModelAccount,
+  type ModelApi,
   type ModelCatalog,
   type ModelProfile,
   type ModelTrace,
@@ -115,6 +119,14 @@ export function StepModel({ step, value }: { step: string; value?: string }) {
 type Tab = 'models' | 'accounts' | 'calls'
 const button = cx(ui.btn, ui.small)
 const icon = cx(button, ui.icon)
+
+function safeHost(baseUrl: string): string {
+  try {
+    return new URL(baseUrl).host
+  } catch {
+    return baseUrl
+  }
+}
 
 function editorDraft(account?: ModelAccount): SaveModel {
   const chatgpt = account?.kind === 'chatgpt'
@@ -225,7 +237,7 @@ function ModelEditor({
           <option value="">{t('model.newKey')}</option>
           {catalog.accounts.map((a) => (
             <option key={a.id} value={a.id} disabled={!a.enabled && a.kind === 'chatgpt'}>
-              {a.name} · {a.kind === 'chatgpt' ? 'ChatGPT' : new URL(a.baseUrl).host}
+              {a.name} · {a.kind === 'chatgpt' ? 'ChatGPT' : safeHost(a.baseUrl)}
             </option>
           ))}
         </select>
@@ -242,18 +254,27 @@ function ModelEditor({
             list={providerList}
             onChange={(e) => {
               const provider = e.target.value
-              const baseUrl =
+              const preset: { baseUrl?: string; api?: ModelApi } =
                 provider === 'DeepSeek'
-                  ? 'https://api.deepseek.com/v1'
+                  ? { baseUrl: 'https://api.deepseek.com/v1', api: 'chat' }
                   : provider === 'OpenAI'
-                    ? OPENAI_BASE
-                    : provider === 'Cockpit Tools'
-                      ? ''
-                      : draft.baseUrl
+                    ? { baseUrl: OPENAI_BASE }
+                    : provider === 'Anthropic'
+                      ? { baseUrl: ANTHROPIC_BASE, api: 'anthropic' }
+                      : provider === 'Gemini'
+                        ? { baseUrl: GEMINI_BASE, api: 'gemini' }
+                        : provider === 'Ollama'
+                          ? { baseUrl: 'http://127.0.0.1:11434/v1', api: 'chat' }
+                          : provider === 'Cockpit Tools'
+                            ? { baseUrl: '', api: 'responses' }
+                            : {}
+              const nextBase = preset.baseUrl ?? draft.baseUrl
+              const keepAccount = account && account.baseUrl === nextBase
               patch({
                 provider,
-                baseUrl,
-                api: provider === 'Cockpit Tools' ? 'responses' : draft.api,
+                baseUrl: nextBase,
+                ...(preset.api ? { api: preset.api } : {}),
+                ...(keepAccount ? {} : { accountId: undefined }),
               })
             }}
           />
@@ -261,6 +282,9 @@ function ModelEditor({
         <datalist id={providerList}>
           <option value="OpenAI" />
           <option value="DeepSeek" />
+          <option value="Anthropic" />
+          <option value="Gemini" />
+          <option value="Ollama" />
           <option value="Cockpit Tools" />
           <option value={t('model.manual')} />
         </datalist>
@@ -271,10 +295,19 @@ function ModelEditor({
             className={ui.input}
             value={draft.api}
             disabled={oauth}
-            onChange={(e) => patch({ api: e.target.value === 'chat' ? 'chat' : 'responses' })}
+            onChange={(e) => {
+              const val = e.target.value
+              const nextApi: ModelApi =
+                val === 'chat' || val === 'responses' || val === 'anthropic' || val === 'gemini'
+                  ? val
+                  : 'chat'
+              patch({ api: nextApi })
+            }}
           >
             <option value="chat">{t('model.chat')}</option>
             <option value="responses">Responses</option>
+            <option value="anthropic">Anthropic Messages</option>
+            <option value="gemini">Gemini</option>
           </select>
         </label>
       </div>
@@ -288,7 +321,11 @@ function ModelEditor({
           type="url"
           readOnly={oauth}
           value={draft.baseUrl}
-          onChange={(e) => patch({ baseUrl: e.target.value })}
+          onChange={(e) => {
+            const nextBase = e.target.value
+            const keepAccount = account && account.baseUrl === nextBase.trim()
+            patch({ baseUrl: nextBase, ...(keepAccount ? {} : { accountId: undefined }) })
+          }}
         />
       </label>
       {!oauth && (
@@ -312,7 +349,7 @@ function ModelEditor({
               type="password"
               autoComplete="new-password"
               value={draft.key ?? ''}
-              required={!account?.connected}
+              required={!account?.connected && !isLocalBaseUrl(draft.baseUrl)}
               placeholder={account?.connected ? t('model.keep') : ''}
               onChange={(e) => patch({ key: e.target.value })}
             />
@@ -680,7 +717,7 @@ function Accounts({
             </div>
           )}
           <small>
-            {a.kind === 'chatgpt' ? 'ChatGPT' : new URL(a.baseUrl).host} ·{' '}
+            {a.kind === 'chatgpt' ? 'ChatGPT' : safeHost(a.baseUrl)} ·{' '}
             {t(
               !a.connected
                 ? 'model.signedOut'

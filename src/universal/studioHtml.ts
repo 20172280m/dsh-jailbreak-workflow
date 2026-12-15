@@ -481,7 +481,7 @@ export function renderStudioHtml(options: StudioHtmlOptions = {}): string {
       <button class="btn" id="btn-layout" title="按拓扑层级一键整理布局 (快捷键 L)">✦ 整理布局</button>
     </div>
     <div class="tb-right">
-      <button class="btn" id="btn-updates" title="检查插件版本与工作流库更新">v1.2.0</button>
+      <button class="btn" id="btn-updates" title="检查插件版本与工作流库更新">v1.3.0</button>
       <button class="btn icon-only" id="btn-theme" title="切换深色 / 浅色主题 (快捷键 T)">🌗</button>
       <button class="btn primary" id="btn-plan">⚡ 编译计划</button>
       <button class="btn icon-only" id="btn-refresh" title="刷新数据">↻</button>
@@ -1488,7 +1488,7 @@ export function renderStudioHtml(options: StudioHtmlOptions = {}): string {
       btn.textContent = '↑ ' + updatable + ' 包可更新';
       btn.classList.add('has-update');
     } else {
-      btn.textContent = 'v' + (u.currentVersion || '1.2.0');
+      btn.textContent = 'v' + (u.currentVersion || '1.3.0');
       btn.classList.remove('has-update');
     }
   }
@@ -1515,7 +1515,7 @@ export function renderStudioHtml(options: StudioHtmlOptions = {}): string {
     const pluginHtml = \`
       <div class="upd-card">
         <div class="upd-meta">
-          <div class="upd-title">插件引擎 v\${esc(u.currentVersion || '1.2.0')} \${pluginStatus}</div>
+          <div class="upd-title">插件引擎 v\${esc(u.currentVersion || '1.3.0')} \${pluginStatus}</div>
           <div class="upd-desc">\${u.error ? esc(u.error) : 'SHA-256 校验同步 · 离线静默降级'}</div>
         </div>
         <div class="upd-actions">\${pluginLinks.join('')}</div>

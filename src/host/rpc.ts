@@ -627,7 +627,8 @@ export async function dispatch(
           return ok(await store.list())
         case 'models/save': {
           const api = requireString(input, 'api')
-          if (api !== 'chat' && api !== 'responses') throw new Error('接口无效。')
+          if (api !== 'chat' && api !== 'responses' && api !== 'anthropic' && api !== 'gemini')
+            throw new Error('接口无效。')
           return ok(
             await store.save({
               id: optionalString(input, 'id'),

@@ -487,3 +487,148 @@ describe('ChatGPT sign-in', () => {
     expect(store.login.status(again.attempt).status).toBe('cancelled')
   })
 })
+
+describe('multi-model compatibility (v1.3.0)', () => {
+  it('supports Anthropic Messages API, Gemini Native API, local keyless HTTP, array content, uppercase finish_reason, and forced SSE', async () => {
+    const anthropicKey = randomUUID()
+    const geminiKey = randomUUID()
+    const seen: { url: string; headers: Headers; body: Record<string, unknown> }[] = []
+
+    vi.stubGlobal('fetch', async (input: URL | string, init?: RequestInit) => {
+      const url = String(input)
+      const headers = new Headers(init?.headers)
+      const body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {}
+      seen.push({ url, headers, body })
+
+      if (url.endsWith('/messages')) {
+        return Response.json({
+          content: [{ type: 'text', text: 'claude reply' }],
+          usage: { input_tokens: 10, output_tokens: 4 },
+        })
+      }
+      if (url.includes(':generateContent')) {
+        return Response.json({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  { text: 'hidden thinking', thought: true },
+                  { text: 'gemini ' },
+                  { text: 'reply' },
+                ],
+              },
+            },
+          ],
+          usageMetadata: { promptTokenCount: 7, candidatesTokenCount: 3, totalTokenCount: 10 },
+        })
+      }
+      if (body.model === 'sse-chat') {
+        return new Response(
+          'data: {"choices":[{"delta":{"content":"hello "}}]}\n\ndata: {"choices":[{"delta":{"content":"sse"},"finish_reason":"STOP"}],"usage":{"prompt_tokens":2,"completion_tokens":3,"total_tokens":5}}',
+          { headers: { 'Content-Type': 'text/event-stream; charset=utf-8' } },
+        )
+      }
+      return Response.json({
+        choices: [
+          {
+            finish_reason: 'STOP',
+            message: { content: [{ type: 'text', text: 'local array reply' }] },
+          },
+        ],
+        usage: { prompt_tokens: 4, completion_tokens: 5, total_tokens: 9 },
+      })
+    })
+
+    const savedAnthropic = await store.save({
+      name: 'Claude',
+      provider: 'Anthropic',
+      modelId: 'claude-sonnet-4-6',
+      api: 'anthropic',
+      baseUrl: 'https://api.anthropic.com/v1/messages',
+      key: anthropicKey,
+    })
+    const claudeProfile = required(savedAnthropic.profiles.at(-1))
+    expect(claudeProfile.baseUrl).toBe('https://api.anthropic.com/v1')
+    const claudeRes = await infer(
+      claudeProfile,
+      'hi',
+      await store.credential(claudeProfile.accountId, claudeProfile.baseUrl),
+      new AbortController().signal,
+    )
+    expect(claudeRes).toEqual({
+      output: 'claude reply',
+      usage: { input: 10, output: 4, total: 14 },
+    })
+    expect(seen.at(-1)?.headers.get('x-api-key')).toBe(anthropicKey)
+    expect(seen.at(-1)?.headers.get('anthropic-version')).toBe('2023-06-01')
+
+    const savedGemini = await store.save({
+      name: 'Gemini',
+      provider: 'Gemini',
+      modelId: 'gemini-2.5-pro',
+      api: 'gemini',
+      baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+      key: geminiKey,
+    })
+    const geminiProfile = required(savedGemini.profiles.at(-1))
+    const geminiRes = await infer(
+      geminiProfile,
+      'hi',
+      await store.credential(geminiProfile.accountId, geminiProfile.baseUrl),
+      new AbortController().signal,
+    )
+    expect(geminiRes).toEqual({ output: 'gemini reply', usage: { input: 7, output: 3, total: 10 } })
+    expect(seen.at(-1)?.headers.get('x-goog-api-key')).toBe(geminiKey)
+
+    // Local / LAN Ollama without API key
+    const savedLocal = await store.save({
+      name: 'Ollama LAN',
+      provider: 'Ollama',
+      modelId: 'qwen3',
+      api: 'chat',
+      baseUrl: 'http://192.168.1.20:11434/v1',
+    })
+    const localProfile = required(savedLocal.profiles.at(-1))
+    const localAuth = await store.credential(localProfile.accountId, localProfile.baseUrl)
+    expect(localAuth).toEqual({ token: '', oauth: false })
+    const localRes = await infer(localProfile, 'hi', localAuth, new AbortController().signal)
+    expect(localRes).toEqual({
+      output: 'local array reply',
+      usage: { input: 4, output: 5, total: 9 },
+    })
+    expect(seen.at(-1)?.headers.get('authorization')).toBeNull()
+
+    // Forced SSE on non-OAuth chat endpoint (with no trailing newline)
+    const sseRes = await infer(
+      { ...localProfile, modelId: 'sse-chat' },
+      'hi',
+      localAuth,
+      new AbortController().signal,
+    )
+    expect(sseRes).toEqual({ output: 'hello sse', usage: { input: 2, output: 3, total: 5 } })
+  })
+
+  it('parses markdown-formatted branch verdicts cleanly', async () => {
+    await store.save({ ...chat, modelId: 'md-verdict' })
+    const doc = graph()
+    doc.edges = [edge('z', 'a', 'pass')]
+    const originalFetch = globalThis.fetch
+    vi.stubGlobal('fetch', async (input: URL | string, init?: RequestInit) => {
+      const url = String(input)
+      if (url.endsWith('/chat/completions')) {
+        return Response.json({
+          choices: [
+            {
+              finish_reason: 'stop',
+              message: { content: 'Analysis done.\n```text\n**verdict=「pass」**\n```' },
+            },
+          ],
+        })
+      }
+      return originalFetch(input, init)
+    })
+    const trace = await finished(await start(doc))
+    expect(trace?.status).toBe('done')
+    expect(trace?.steps).toEqual(['z', 'a'])
+  })
+})

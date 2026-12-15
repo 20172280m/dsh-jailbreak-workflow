@@ -531,9 +531,9 @@ export const zh = {
   'cfg.forumDesc':
     'AI 安全研究、红队评测与开源工作流分享社区（邀请码 CESFAVBR · QQ 群 1139440802）',
   'cfg.forumAction': '访问 O 站',
-  'cfg.packsTitle': '工作流库',
-  'cfg.packsDesc':
-    '默认不连接工作流库。如需同步，请在启动前设置 JAILBREAK_WORKFLOW_UPDATE_CATALOG_URL。',
+  'cfg.packsTitle': '官方工作流合集（dsh-workflows）',
+  'cfg.packsDesc': '7 套官方红队 / 破甲 / 逆向工作流（.jbwf.zip），支持 SHA-256 校验与一键无损更新',
+  'cfg.packsAction': '浏览合集',
   'cfg.checkUpdates': '启动时自动检查更新',
   'cfg.checkUpdatesDesc':
     '每隔 6 小时静默检查插件新版本与工作流库更新；离线时静默降级，绝不阻塞启动。',
@@ -2168,9 +2168,10 @@ export const en: Record<LocaleKey, string> = {
   'cfg.forumDesc':
     'AI safety research, red-teaming & open-source workflow community (invite: CESFAVBR · QQ: 1139440802)',
   'cfg.forumAction': 'Open forum',
-  'cfg.packsTitle': 'Workflow catalog',
+  'cfg.packsTitle': 'Official workflow packs (dsh-workflows)',
   'cfg.packsDesc':
-    'No default catalog. Set JAILBREAK_WORKFLOW_UPDATE_CATALOG_URL before startup to use your own catalog.',
+    '7 official red-team / reverse-engineering packs (.jbwf.zip) with SHA-256 verified one-click sync',
+  'cfg.packsAction': 'Browse packs',
   'cfg.checkUpdates': 'Check for updates automatically',
   'cfg.checkUpdatesDesc':
     'Silently checks for new plugin releases and configured workflow packs every 6 hours; fails safely offline.',

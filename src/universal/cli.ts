@@ -26,9 +26,9 @@ import { startStudioServer } from './studioServer.ts'
 import { desktopTrace } from './trace.ts'
 
 const RELEASE_TGZ_URL =
-  'https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.2.0/minglink-dsh-jailbreak-workflow-1.2.0.tgz'
+  'https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.3.0/minglink-dsh-jailbreak-workflow-1.3.0.tgz'
 const RELEASE_ZIP_URL =
-  'https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.2.0/dsh-jailbreak-workflow-local.zip'
+  'https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.3.0/dsh-jailbreak-workflow-local.zip'
 
 function parseArgs(argv: string[]): {
   command: string
@@ -99,8 +99,8 @@ Usage:
   dsh-workflow check-updates [--force] [--json]
       Check for new plugin releases and updates from a configured workflow catalog.
 
-  dsh-workflow update [<name> | --all] [--overwrite-skills]
-      Download, SHA-256 verify, and non-destructively install or update configured workflow pack(s).
+  dsh-workflow update [<name> | --all [--include-new]] [--overwrite-skills]
+      Download, SHA-256 verify, and non-destructively install or update official Minglink/dsh-workflows pack(s).
 
   dsh-workflow sync-skills [--skills-dir <dir>]
       Install built-in workflow-authoring, workflow-run-state, and workflow-board Skills.
@@ -147,7 +147,7 @@ async function handleSetup(
         `${JSON.stringify(
           {
             name: '@minglink/dsh-jailbreak-workflow',
-            version: pluginVersion() || '1.2.0',
+            version: pluginVersion() || '1.3.0',
             type: 'module',
           },
           null,
@@ -402,10 +402,13 @@ async function main(): Promise<void> {
       const overwriteSkills = flags['overwrite-skills'] === true
       const target = positionals[0]
       if (flags.all === true) {
+        const includeNew = flags['include-new'] === true
         const status = await runtime.checkUpdates({ force: flags.force === true })
-        const updatable = status.packs.filter((p) => p.status === 'update_available')
+        const updatable = status.packs.filter(
+          (p) => p.status === 'update_available' || (includeNew && p.status === 'not_installed'),
+        )
         if (updatable.length === 0) {
-          console.log('✅ All installed configured workflow packs are already up to date.')
+          console.log('✅ All installed official workflow packs are already up to date.')
           return
         }
         let failures = 0

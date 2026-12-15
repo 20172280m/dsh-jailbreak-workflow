@@ -5,7 +5,11 @@ import { join } from 'node:path'
 import { strToU8, zipSync } from 'fflate'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createRepository, reportProblems } from '../../src/host/store/repository.ts'
-import { checkUpdates, installCatalogPack } from '../../src/host/update/checker.ts'
+import {
+  checkUpdates,
+  DEFAULT_CATALOG_URL,
+  installCatalogPack,
+} from '../../src/host/update/checker.ts'
 import { PACK_FORMAT, PACK_KIND } from '../../src/shared/pack.ts'
 import type { WorkflowDocument } from '../../src/shared/types.ts'
 import { compareSemver, isNewerVersion, parseSemver } from '../../src/shared/update.ts'
@@ -27,6 +31,12 @@ afterEach(async () => {
 })
 
 describe('shared/update semver', () => {
+  it('points default catalog to Minglink/dsh-workflows', () => {
+    expect(DEFAULT_CATALOG_URL).toBe(
+      'https://raw.githubusercontent.com/Minglink/dsh-workflows/master/catalog.json',
+    )
+  })
+
   it('parses and compares standard and prerelease versions strictly', () => {
     expect(parseSemver('v1.1.0')).toEqual({ major: 1, minor: 1, patch: 0, prerelease: [] })
     expect(parseSemver('bad')).toBeNull()
@@ -174,7 +184,7 @@ describe('host/update checker & verified pack sync', () => {
     expect(seenHeaders[3]?.etag).toBe('"cat-1"')
   })
 
-  it('only checks the plugin by default and ignores old catalogs, including cached entries', async () => {
+  it('checks official Minglink/dsh-workflows catalog by default and supports opting out with empty catalogUrl', async () => {
     const dataDir = await makeTempDir('wf-update-empty-')
     const { repository } = makeRepo(dataDir)
     await repository.ensureLayout()
@@ -188,13 +198,23 @@ describe('host/update checker & verified pack sync', () => {
     )
     const urls: string[] = []
     const fetchImpl: typeof fetch = async (input) => {
-      urls.push(String(input))
-      return Response.json({ tag_name: 'v1.2.0', assets: [] })
+      const url = String(input)
+      urls.push(url)
+      if (url === DEFAULT_CATALOG_URL) {
+        return Response.json({ format: 1, workflows: [] })
+      }
+      return Response.json({ tag_name: 'v1.3.0', assets: [] })
     }
     const result = await checkUpdates({ dataDir, repository, fetchImpl })
-    expect(urls).toEqual([releaseUrl])
+    expect(urls).toEqual([releaseUrl, DEFAULT_CATALOG_URL])
     expect(result.packs).toEqual([])
     expect(result.status).toBe('ok')
+
+    urls.length = 0
+    const optOut = await checkUpdates({ dataDir, repository, catalogUrl: '', fetchImpl })
+    expect(urls).toEqual([releaseUrl])
+    expect(optOut.packs).toEqual([])
+    expect(optOut.status).toBe('ok')
   })
 
   it('degrades cleanly when offline or disabled', async () => {

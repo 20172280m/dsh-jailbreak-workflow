@@ -2,6 +2,24 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.3.0] - 2026-12-16
+
+升级保留本机已有工作流、版本、模型配置与实例记录，无需迁移。
+
+### Added
+
+- 模型控制台新增 Anthropic Messages 与 Google Gemini 原生协议支持，支持直接填写官方地址或对应中转网关并拉取模型目录。
+- 支持本机与局域网模型服务（如 Ollama、LM Studio、vLLM）免填 API 密钥直接保存与调用，同时放行局域网 HTTP 地址。
+- 恢复默认对接官方工作流库（`Minglink/dsh-workflows`），支持一键检查、SHA-256 校验安装与无损合并更新全部 7 套官方工作流；命令行 `update --all --include-new` 与 MCP `workflow_check_updates` 的 `includeNew` 支持一次性拉齐全部官方工作流。
+- Studio 本机服务支持通过 `ALLOWED_ORIGINS` 环境变量配置受信任跨域来源白名单。
+
+### Fixed
+
+- 修复本机 Studio 服务返回通配符 `Access-Control-Allow-Origin: *` 导致任意网页可跨域访问接口与工具的问题（#8），改为按同源与白名单校验来源并拦截未授权跨域写入。
+- 修复多模型调用在兼容网关返回大写或截断 `finish_reason`、数组形态 `message.content`、非 OAuth 强制 SSE 流式响应以及无末尾换行的流式分片时误报结果不完整的问题，并保留 8 MiB 超限与超时的原始报错。
+- 修复直连模型执行时分支判定包含 Markdown 加粗、反引号、引号或代码块围栏导致流程中断的问题。
+- 修复编辑已有模型时切换提供方或修改 Base URL 仍残留旧账号绑定导致保存失败的问题。
+
 ## [1.2.0] - 2026-12-12
 
 全新安装不附带工作流，升级保留本机已有工作流、版本与实例记录。未绑定模型的工作流沿用原有执行方式。

@@ -6,13 +6,40 @@ export function usesStepModels(document: WorkflowDocument | null): boolean {
 }
 
 export const OPENAI_BASE = 'https://api.openai.com/v1'
+export const ANTHROPIC_BASE = 'https://api.anthropic.com/v1'
+export const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta'
+export type ModelApi = 'chat' | 'responses' | 'anthropic' | 'gemini'
+
+export function isLocalBaseUrl(value: string): boolean {
+  let host: string
+  try {
+    host = new URL(value.trim()).hostname.toLowerCase()
+  } catch {
+    return false
+  }
+  if (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '[::1]' ||
+    host === '::1' ||
+    host === 'host.docker.internal' ||
+    host.endsWith('.local')
+  ) {
+    return true
+  }
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/u.exec(host)
+  if (!m) return false
+  const [a, b] = [Number(m[1]), Number(m[2])]
+  return a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31)
+}
+
 export interface ModelProfile {
   id: string
   name: string
   provider: string
   modelId: string
   baseUrl: string
-  api: 'chat' | 'responses'
+  api: ModelApi
   accountId: string
 }
 export type SaveModel = Omit<ModelProfile, 'id' | 'accountId'> & {

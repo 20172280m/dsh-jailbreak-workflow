@@ -1,6 +1,6 @@
 {
   "name": "@minglink/dsh-jailbreak-workflow",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Visual workflows for DeepSeek Harness and desktop MCP agents with per-step models, direct Chat and Responses calls, run history, and host-executed plans for unbound workflows.",
   "type": "module",
   "license": "MIT",

@@ -4,7 +4,11 @@ import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import {
   type AccountBalance,
+  ANTHROPIC_BASE,
+  GEMINI_BASE,
+  isLocalBaseUrl,
   type ModelAccount,
+  type ModelApi,
   type ModelCatalog,
   type ModelProfile,
   OPENAI_BASE,
@@ -34,16 +38,17 @@ export function modelHome(dataDir: string) {
 }
 
 function summary(vault: Vault): ModelCatalog {
-  const accounts = vault.accounts.map(
-    ({ id, name, baseUrl, key, registration }): ModelAccount => ({
+  const accounts = vault.accounts.map(({ id, name, baseUrl, key, registration }): ModelAccount => {
+    const localKeyless = !registration && isLocalBaseUrl(baseUrl)
+    return {
       id,
       name,
       baseUrl,
       kind: registration ? 'chatgpt' : 'key',
-      connected: !!(registration?.tokens || key),
-      enabled: registration ? planEnabled(registration) : !!key,
-    }),
-  )
+      connected: !!(registration?.tokens || key || localKeyless),
+      enabled: registration ? planEnabled(registration) : !!(key || localKeyless),
+    }
+  })
   return { profiles: vault.profiles, accounts }
 }
 
@@ -59,7 +64,7 @@ export function normalizeBase(value: string) {
   } catch {
     throw new Error('Base URL 无效。')
   }
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+  const local = isLocalBaseUrl(url.href)
   if (
     (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) ||
     url.username ||
@@ -69,9 +74,9 @@ export function normalizeBase(value: string) {
     url.href.includes('?') ||
     url.href.includes('#')
   ) {
-    throw new Error('请使用不含密钥和查询参数的 HTTPS 地址。本机服务也可用 HTTP。')
+    throw new Error('请使用不含密钥和查询参数的 HTTPS 地址。本机或局域网服务也可用 HTTP。')
   }
-  return url.href.replace(/\/+$/u, '').replace(/\/(chat\/completions|responses)$/u, '')
+  return url.href.replace(/\/+$/u, '').replace(/\/(chat\/completions|responses|messages)$/u, '')
 }
 
 export class ModelStore {
@@ -111,9 +116,11 @@ export class ModelStore {
       const old = v.profiles.find((p) => p.id === input.id)
       if (input.id && !old) throw new Error('模型已删除，请重新添加。')
       const baseUrl = normalizeBase(input.baseUrl)
-      if (input.api !== 'chat' && input.api !== 'responses') throw new Error('接口无效。')
+      const validApis: readonly ModelApi[] = ['chat', 'responses', 'anthropic', 'gemini']
+      if (!validApis.includes(input.api)) throw new Error('接口无效。')
       const name = field(input.name)
       const key = input.key?.trim()
+      const local = isLocalBaseUrl(baseUrl)
       let account = v.accounts.find((a) => a.id === input.accountId)
       if (key) {
         if (/\s/u.test(key) || key.length > 8192) throw new Error('密钥格式无效。')
@@ -137,8 +144,19 @@ export class ModelStore {
           account.baseUrl = baseUrl
           if (input.accountName) account.name = field(input.accountName)
         }
+      } else if (local && !input.accountId) {
+        // 本机 / 局域网模型（Ollama / LM Studio / vLLM）在未绑定已有账号时允许免密钥创建或复用无密钥本地账号。
+        account = v.accounts.find((a) => !a.registration && a.baseUrl === baseUrl && !a.key)
+        if (!account) {
+          account = { id: randomUUID(), name: field(input.accountName || name), baseUrl }
+          v.accounts.push(account)
+        }
       }
-      if (!account || account.baseUrl !== baseUrl || (!account.registration && !account.key))
+      if (
+        !account ||
+        account.baseUrl !== baseUrl ||
+        (!account.registration && !account.key && !local)
+      )
         throw new Error('请为此地址填写密钥或选择匹配的账号。')
       if (account.registration && (baseUrl !== OPENAI_BASE || input.api !== 'responses'))
         throw new Error('ChatGPT 账号仅支持官方 Responses 接口。')
@@ -223,7 +241,10 @@ export class ModelStore {
         return current
       })
     }
-    const token = a.registration?.tokens?.access ?? a.key
+    const token = a.registration?.tokens?.access ?? a.key ?? ''
+    if (!token && !a.registration && isLocalBaseUrl(a.baseUrl)) {
+      return { token: '', oauth: false }
+    }
     if (!token || (a.registration && !planEnabled(a.registration)))
       throw new Error('请重新登录账号并授权模型调用。')
     return { token, oauth: !!a.registration }
@@ -267,27 +288,49 @@ export class ModelStore {
     const a = (await this.list()).accounts.find((a) => a.id === id)
     if (!a) throw new Error('账号不存在。')
     const { token } = await this.credential(a.id, a.baseUrl)
+    const isAnthropic =
+      a.baseUrl === ANTHROPIC_BASE || a.baseUrl.toLowerCase().includes('anthropic.com')
+    const isGemini =
+      a.baseUrl === GEMINI_BASE ||
+      (a.baseUrl.toLowerCase().includes('generativelanguage.googleapis.com') &&
+        !a.baseUrl.toLowerCase().includes('/openai'))
+    const headers: Record<string, string> = {}
+    if (isAnthropic) {
+      headers['anthropic-version'] = '2023-06-01'
+      if (token) headers['x-api-key'] = token
+    } else if (isGemini) {
+      if (token) headers['x-goog-api-key'] = token
+    } else if (token) {
+      headers.Authorization = `Bearer ${token}`
+    }
     const result = await fetch(`${a.baseUrl}/models`, {
-      headers: { Authorization: `Bearer ${token}` },
+      headers,
       redirect: 'error',
       signal: AbortSignal.timeout(15000),
+    }).catch(() => {
+      throw new Error('暂时无法获取模型目录，请检查地址和网络。')
     })
-    if (!result.ok) throw new Error(`模型目录请求失败 (HTTP ${result.status})`)
+    if (!result.ok) {
+      await result.body?.cancel().catch(() => {})
+      throw new Error(`模型目录请求失败 (HTTP ${result.status})`)
+    }
     const body = await result.json().catch(() => null)
     const data: unknown = body?.models ?? body?.data
     if (!Array.isArray(data)) throw new Error('无法读取模型目录。')
     const models: { id: string; name: string }[] = []
     for (const entry of data) {
-      const slug = entry?.slug ?? entry?.id
-      const title = entry?.display_name ?? slug
+      const rawSlug =
+        entry?.slug ??
+        entry?.id ??
+        (typeof entry?.name === 'string' ? entry.name.replace(/^models\//u, '') : undefined)
+      const title = entry?.display_name ?? entry?.displayName ?? rawSlug
       if (
-        typeof slug === 'string' &&
+        typeof rawSlug === 'string' &&
         typeof title === 'string' &&
-        !slug.includes(token) &&
-        !title.includes(token) &&
+        (!token || (!rawSlug.includes(token) && !title.includes(token))) &&
         (!entry.visibility || entry.visibility === 'list')
       )
-        models.push({ id: slug, name: title })
+        models.push({ id: rawSlug, name: title })
     }
     return { models }
   }

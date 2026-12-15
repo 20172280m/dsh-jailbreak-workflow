@@ -267,7 +267,12 @@ export function createUniversalMcpHandler(
           installAll: {
             type: 'boolean',
             description:
-              'When true, download and non-destructively update all installed configured packs that have newer versions.',
+              'When true, download and non-destructively update all installed official packs that have newer versions (combine with includeNew to install all packs from Minglink/dsh-workflows).',
+          },
+          includeNew: {
+            type: 'boolean',
+            description:
+              'When combined with installAll: true, also install not-yet-installed packs from Minglink/dsh-workflows.',
           },
           overwriteSkills: {
             type: 'boolean',
@@ -501,7 +506,10 @@ export function createUniversalMcpHandler(
 
       const status = await runtime.checkUpdates({ force })
       if (args.installAll === true) {
-        const targets = status.packs.filter((p) => p.status === 'update_available')
+        const includeNew = args.includeNew === true
+        const targets = status.packs.filter(
+          (p) => p.status === 'update_available' || (includeNew && p.status === 'not_installed'),
+        )
         const applied = []
         const failed = []
         for (const pack of targets) {

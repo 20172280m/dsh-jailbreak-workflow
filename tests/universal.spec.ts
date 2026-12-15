@@ -231,4 +231,52 @@ describe('universal multi-host runtime, MCP server & Studio', () => {
     expect((await reopened.repository.list()).workflows.map((w) => w.name)).toEqual(['my-flow'])
     expect(existsSync(env.skillsRoot)).toBe(false)
   })
+
+  it('enforces strict CORS allowlist instead of wildcard * on Studio Server (#8)', async () => {
+    const env = await makeTmpEnv()
+    const runtime = createUniversalRuntime(env)
+    const trusted = 'https://trusted.example.app'
+    const server = await startStudioServer(runtime, { port: 0, allowedOrigins: [trusted] })
+    try {
+      // Untrusted origin on GET: must NOT return Access-Control-Allow-Origin
+      const evilGet = await fetch(`${server.url}/api/workflows`, {
+        headers: { Origin: 'https://evil.example.com' },
+      })
+      expect(evilGet.status).toBe(200)
+      expect(evilGet.headers.get('access-control-allow-origin')).toBeNull()
+      expect(evilGet.headers.get('vary')).toContain('Origin')
+
+      // Untrusted origin on OPTIONS & POST: rejected with 403
+      const evilPreflight = await fetch(`${server.url}/api/tool`, {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://evil.example.com' },
+      })
+      expect(evilPreflight.status).toBe(403)
+
+      const evilPost = await fetch(`${server.url}/api/tool`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example.com' },
+        body: JSON.stringify({ action: 'list' }),
+      })
+      expect(evilPost.status).toBe(403)
+
+      // Trusted origin echoes exact origin (never *)
+      const okGet = await fetch(`${server.url}/api/workflows`, {
+        headers: { Origin: trusted },
+      })
+      expect(okGet.status).toBe(200)
+      expect(okGet.headers.get('access-control-allow-origin')).toBe(trusted)
+
+      // Same-origin echoes exact origin
+      const selfPost = await fetch(`${server.url}/api/tool`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: server.url },
+        body: JSON.stringify({ action: 'list' }),
+      })
+      expect(selfPost.status).toBe(200)
+      expect(selfPost.headers.get('access-control-allow-origin')).toBe(server.url)
+    } finally {
+      await server.close()
+    }
+  })
 })
