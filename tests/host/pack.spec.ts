@@ -672,7 +672,7 @@ describe('旧写法 {assets}（0.4.0 – 0.6.0 的数据）', () => {
     expect(plan.plan).not.toContain('{workflow}')
   })
 
-  it('兼容导入历史 .wflite.zip（kind=dsh-workflow-lite.workflow），同时新导出使用 1.0.0 新标识', async () => {
+  it('拒绝旧版 .wflite.zip（kind=dsh-workflow-lite.workflow），仅接受 dsh-jailbreak-workflow.workflow 包', async () => {
     const { from } = await sourceSide()
     const scan = expectOk(await scanPack(from.deps, { name: 'review', versions: [1, 2] }))
     const pack = scan.items.filter((item) => item.state === 'pack').map((item) => item.key)
@@ -683,7 +683,7 @@ describe('旧写法 {assets}（0.4.0 – 0.6.0 的数据）', () => {
     const opened = expectOk(openPack(await download(from.dataDir, exported.token)))
     expect(opened.manifest.kind).toBe('dsh-jailbreak-workflow.workflow')
 
-    // 构造一份历史旧包：清单里的 kind 为旧标识 dsh-workflow-lite.workflow
+    // 构造一份历史旧包：清单里的 kind 为已废弃的 dsh-workflow-lite.workflow
     const legacyEntries: Record<string, Uint8Array> = {}
     for (const [path, data] of opened.entries) {
       if (path === 'manifest.json') {
@@ -696,17 +696,7 @@ describe('旧写法 {assets}（0.4.0 – 0.6.0 的数据）', () => {
       }
     }
     const legacyZip = zipSync(legacyEntries)
-    const reopened = expectOk(openPack(legacyZip))
-    expect(reopened.manifest.kind).toBe('dsh-jailbreak-workflow.workflow')
-
-    const to = await side('to', [{ name: 'web' }])
-    const token = await upload(to.dataDir, legacyZip)
-    expectOk(await inspectPack(to.deps, { token }))
-    const applied = expectOk(
-      await applyPack(to.deps, { token, mode: 'new', name: 'legacy-import' }),
-    )
-    expect(applied.versions).toEqual([1, 2])
-    expect((await to.repository.load('legacy-import')).exists).toBe(true)
+    expect(openPack(legacyZip).ok).toBe(false)
   })
 })
 

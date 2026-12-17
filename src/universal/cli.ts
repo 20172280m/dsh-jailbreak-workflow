@@ -94,7 +94,7 @@ Usage:
       Start the standalone local Visual Workflow Studio (HTTP + SSE live canvas).
 
   dsh-workflow import <file.wf.zip> [--name <name>] [--merge] [--overwrite-skills]
-      Import a .wf.zip (or legacy .jbwf.zip / .wflite.zip) workflow pack and install bundled Skills into ~/.agents/skills.
+      Import a .wf.zip (or legacy .jbwf.zip) workflow pack and install bundled Skills into ~/.agents/skills.
 
   dsh-workflow check-updates [--force] [--json]
       Check for new plugin releases and updates from a configured workflow catalog.

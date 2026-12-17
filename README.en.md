@@ -60,7 +60,7 @@ Prompt recipes · scoring rubrics · model-boundary measurement · cross-host pr
 
 | Pillar | Why `dsh-jailbreak-workflow` |
 |---|---|
-| **🌐 Universal AI Host Support** | One `.wf.zip` format (with legacy `.wflite.zip` import compatibility) and shared `~/.dsh/jailbreak-workflow` store working seamlessly across **DeepSeek Harness, Google Antigravity, Claude Code, OpenAI Codex, Grok, and Cursor**. |
+| **🌐 Universal AI Host Support** | One `.wf.zip` format and shared `~/.dsh/jailbreak-workflow` store working seamlessly across **DeepSeek Harness, Google Antigravity, Claude Code, OpenAI Codex, Grok, and Cursor**. |
 | **🔗 Dual-Repo Closed Loop** | Pairs this visual orchestration infrastructure with [`dsh-workflows`](https://github.com/Minglink/dsh-workflows): supports automatic update detection + SHA-256 verified pack sync, and feeds empirical findings from **Jailbreak Craft v4** back into **Jailbreak Distillery v4**. |
 | **🏗️ Multi-Architecture Methodology** | Combines **5 distinct research architectures** across **5 target surfaces**, grounded in 90+ arXiv (2024–2026) papers with dual-judge CJE calibration and 3-way self-healing routing. |
 | **⚡ Large-Graph Performance** | Engineered for hundreds of steps and multi-loop graphs: **grid-accelerated orthogonal routing, ~0.5s open time, full-FPS pan & zoom, incremental updates without full-canvas recomputation**, and zero external execution engine. |
@@ -93,7 +93,7 @@ npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1
 # Start standalone Cyber-Frost local Studio (default http://127.0.0.1:4318)
 npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1.0/minglink-dsh-jailbreak-workflow-1.1.0.tgz studio
 
-# Import a .wf.zip (or legacy .wflite.zip) pack from CLI (auto-installs bundled Skills to ~/.agents/skills)
+# Import a .wf.zip pack from CLI (auto-installs bundled Skills to ~/.agents/skills)
 npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1.0/minglink-dsh-jailbreak-workflow-1.1.0.tgz import ./破甲制作.wf.zip
 
 # Re-seed built-in starter workflow (破甲制作 v4)

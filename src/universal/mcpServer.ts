@@ -175,7 +175,7 @@ export function createUniversalMcpHandler(
       name: 'workflow_import_pack',
       title: 'Import Workflow Pack (.wf.zip)',
       description:
-        'Import a `.wf.zip` (or legacy `.jbwf.zip` / `.wflite.zip`) workflow pack into the shared workflow store and install its bundled Skills into `~/.agents/skills`.',
+        'Import a `.wf.zip` (or legacy `.jbwf.zip`) workflow pack into the shared workflow store and install its bundled Skills into `~/.agents/skills`.',
       inputSchema: {
         type: 'object',
         properties: {

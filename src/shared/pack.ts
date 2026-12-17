@@ -28,9 +28,6 @@ export const PACK_FORMAT = 1
 
 export const PACK_KIND = 'dsh-jailbreak-workflow.workflow'
 
-/** 仅导入兼容：历史旧版工作流包标识（导出统一写 {@link PACK_KIND}）。 */
-const LEGACY_PACK_KINDS: ReadonlySet<string> = new Set(['dsh-workflow-lite.workflow'])
-
 /** 包文件的后缀。 */
 export const PACK_SUFFIX = '.wf.zip'
 
@@ -142,10 +139,7 @@ const EXTERNAL_WHY = new Set(['not-packed', 'missing', 'builtin', 'relative', 'r
 export function readManifest(raw: unknown): ManifestRead {
   const bad = (what: string): ManifestRead => ({ ok: false, message: `清单不对：${what}` })
   if (!isRecord(raw)) return bad('不是一个对象')
-  if (
-    typeof raw.kind !== 'string' ||
-    (raw.kind !== PACK_KIND && !LEGACY_PACK_KINDS.has(raw.kind))
-  ) {
+  if (typeof raw.kind !== 'string' || raw.kind !== PACK_KIND) {
     return { ok: false, message: '这不是有效的工作流包' }
   }
   const format = raw.format

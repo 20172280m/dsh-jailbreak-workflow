@@ -49,7 +49,7 @@
 
 | 項目 | `dsh-jailbreak-workflow` を選ぶ理由 |
 |---|---|
-| **🌐 全 AI ホスト共通基盤** | 単一の `.wf.zip` 形式（従来の `.wflite.zip` インポートも互換対応）と共通ストア `~/.dsh/jailbreak-workflow` により、**DeepSeek Harness・Google Antigravity・Claude Code・OpenAI Codex・Grok・Cursor** 間で変換なしにそのまま共有できます。 |
+| **🌐 全 AI ホスト共通基盤** | 単一の `.wf.zip` 形式と共通ストア `~/.dsh/jailbreak-workflow` により、**DeepSeek Harness・Google Antigravity・Claude Code・OpenAI Codex・Grok・Cursor** 間で変換なしにそのまま共有できます。 |
 | **🔄 二層自動更新 & SHA-256 同期** | プラグイン本体の GitHub Release 更新と、公式 7 ワークフローパック（`catalog.json`）のバージョン差分を 6 時間キャッシュ＋ETag 304 で軽量検知。SHA-256 整合性検証のうえ既存ワークフローへ非破壊マージ（自作バージョンを保持）します。 |
 | **🏗️ 90 本以上の arXiv 論文に基づく体系化** | 単発プロンプトの試行錯誤ではなく、**5 つの研究アーキテクチャ** × **5 つの評価サーフェス**を構造化。二重ジャッジ CJE 校正、`iteration_state.md` 収束上限、3 方向自己修復ルーティングを標準装備しています。 |
 | **⚡ 数百〜千規模のワークフローに耐える高速設計** | 空間グリッド加速の直交ルーティング、4096 項目 stat/SHA-256 LRU キャッシュ（`edgeCount` 同梱で N+1 読込を排除）、64 項目プレビューコンパイル LRU、および rAF 合フレーム 60fps 独立 Studio により大規模グラフでも軽快に動作します。 |
@@ -82,7 +82,7 @@ npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1
 # ローカル Cyber-Frost ビジュアル Studio を単独起動（既定 http://127.0.0.1:4318）
 npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1.0/minglink-dsh-jailbreak-workflow-1.1.0.tgz studio
 
-# .wf.zip（または互換 .wflite.zip）パックをインポート（同梱 Skill を ~/.agents/skills へ自動配置）
+# .wf.zip パックをインポート（同梱 Skill を ~/.agents/skills へ自動配置）
 npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1.0/minglink-dsh-jailbreak-workflow-1.1.0.tgz import ./破甲制作.wf.zip
 
 # 内蔵スターターワークフロー（破甲制作 v4）を再配置

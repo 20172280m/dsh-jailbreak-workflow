@@ -51,7 +51,7 @@
 
 | 维度 | 为什么选择 `dsh-jailbreak-workflow` |
 |---|---|
-| **🌐 跨 AI 宿主统一基建** | 一份 `.wf.zip`（同时兼容导入历史 `.wflite.zip`）与同一套 `~/.dsh/jailbreak-workflow` 存储，在 **DeepSeek Harness、Google Antigravity（反重力）、Claude Code、OpenAI Codex、Grok、Cursor** 之间零转换互通。 |
+| **🌐 跨 AI 宿主统一基建** | 一份 `.wf.zip` 与同一套 `~/.dsh/jailbreak-workflow` 存储，在 **DeepSeek Harness、Google Antigravity（反重力）、Claude Code、OpenAI Codex、Grok、Cursor** 之间零转换互通。 |
 | **🔗 双仓深度协同** | 编排基础设施（本仓库）与研究工作流库（[`dsh-workflows`](https://github.com/Minglink/dsh-workflows)）解耦又联动：支持自动检测更新 + SHA-256 校验同步，且「破甲制作 v4」实测战绩可自动回灌至「破甲炼化 v4」，持续反哺弹药库。 |
 | **🏗️ 多架构专业建模** | 并非单一模板拼接，而是融合 **5 套独立破甲研究架构** 与 **5 大攻击面**，内置 90+ 篇 arXiv (2024–2026) 论文方法论、双裁判 CJE 校准与三路自愈路由。 |
 | **⚡ 大图级性能优化** | 针对数百节点、数十条回边的复杂研究图专项优化：**正交网格加速路由、打开约 0.5 秒、拖拽平移满帧、局部修改与状态同步增量更新不重算整图**，且零重型执行引擎开销。 |
@@ -90,7 +90,7 @@ npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1
 # 单独启动本地旗舰可视化画布（默认 http://127.0.0.1:4318，支持 SSE 实时同步）
 npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1.0/minglink-dsh-jailbreak-workflow-1.1.0.tgz studio
 
-# 命令行直接导入 .wf.zip（或兼容 .wflite.zip）工作流包（自动安装内置 Skill 到 ~/.agents/skills）
+# 命令行直接导入 .wf.zip 工作流包（自动安装内置 Skill 到 ~/.agents/skills）
 npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1.0/minglink-dsh-jailbreak-workflow-1.1.0.tgz import ./破甲制作.wf.zip
 
 # 手动重置/预置内置起始工作流（破甲制作 v4）
