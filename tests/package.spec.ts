@@ -178,6 +178,7 @@ describe.skipIf(!existsSync(fileURLToPath(new URL('../lib/index.mjs', import.met
     })
 
     it('安装包不携带预置工作流', () => {
+      expect(coveredByFiles('presets/example.wf.zip', manifest.files ?? [])).toBe(false)
       expect(coveredByFiles('presets/example.jbwf.zip', manifest.files ?? [])).toBe(false)
       expect(coveredByFiles('presets/example.wflite.zip', manifest.files ?? [])).toBe(false)
     })
@@ -232,7 +233,7 @@ describe.skipIf(!existsSync(fileURLToPath(new URL('../lib/index.mjs', import.met
           if (
             file.startsWith('README') &&
             content.includes('/releases/download/v1.1.0/') &&
-            path === 'presets/破甲制作.jbwf.zip'
+            (path === 'presets/破甲制作.wf.zip' || path === 'presets/破甲制作.jbwf.zip')
           ) {
             expect(coveredByFiles(path, manifest.files ?? [])).toBe(false)
           } else {

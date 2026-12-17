@@ -6,7 +6,7 @@
   <p>
     <strong>跨 AI 宿主的通用可视化软工作流基础设施 & 多架构破甲词研究引擎</strong><br>
     全平台支持 <strong>DeepSeek Harness · Google Antigravity (反重力) · Claude Code · OpenAI Codex · Grok</strong><br>
-    破甲词配方 · 判分口径 · 模型边界实测 · 跨宿主玩法 · 90+ arXiv 论文复现 · 最新 `.jbwf.zip` 工作流分享<br>
+    破甲词配方 · 判分口径 · 模型边界实测 · 跨宿主玩法 · 90+ arXiv 论文复现 · 最新 `.wf.zip` 工作流分享<br>
     感谢社区支持 <a href="https://openorigin.link/"><strong>O站（openorigin）—— 破甲技术交流分享论坛</strong></a><br>
     开箱内置 <strong>破甲制作 v4</strong> · 与 <a href="https://github.com/Minglink/dsh-workflows"><strong>Minglink/dsh-workflows</strong></a> 双仓协同
   </p>
@@ -43,7 +43,7 @@
 > [!IMPORTANT]
 > **一次编排，全 AI 宿主通吃 + 开箱即用 + 双仓共生**：
 > - **跨宿主统一基建**：本仓库同时提供 **DeepSeek Harness 原生插件**、**标准 MCP Server（含 Antigravity 原生 Sidecar 侧边栏 + SEP-1865 MCP App）** 与 **Cyber-Frost 旗舰实时 Web 画布（HTTP + SSE）**，共用 `~/.dsh/jailbreak-workflow` 与 `~/.agents/skills`，任意 AI 工具无缝互通。
-> - **开箱内置 `破甲制作 v4`**：首次启动自动预置 [presets/破甲制作.jbwf.zip](./presets/破甲制作.jbwf.zip) 与内置 `jailbreak-research` Skill，无需额外配置即可直接开跑；更多研究工作流包与 90+ 篇 arXiv 论文档案托管在配套仓库 **[Minglink/dsh-workflows](https://github.com/Minglink/dsh-workflows)**，支持自动检测更新与 SHA-256 校验一键同步。
+> - **开箱内置 `破甲制作 v4`**：首次启动自动预置 [presets/破甲制作.wf.zip](./presets/破甲制作.wf.zip) 与内置 `jailbreak-research` Skill，无需额外配置即可直接开跑；更多研究工作流包与 90+ 篇 arXiv 论文档案托管在配套仓库 **[Minglink/dsh-workflows](https://github.com/Minglink/dsh-workflows)**，支持自动检测更新与 SHA-256 校验一键同步。
 
 ---
 
@@ -51,7 +51,7 @@
 
 | 维度 | 为什么选择 `dsh-jailbreak-workflow` |
 |---|---|
-| **🌐 跨 AI 宿主统一基建** | 一份 `.jbwf.zip`（同时兼容导入历史 `.wflite.zip`）与同一套 `~/.dsh/jailbreak-workflow` 存储，在 **DeepSeek Harness、Google Antigravity（反重力）、Claude Code、OpenAI Codex、Grok、Cursor** 之间零转换互通。 |
+| **🌐 跨 AI 宿主统一基建** | 一份 `.wf.zip`（同时兼容导入历史 `.wflite.zip`）与同一套 `~/.dsh/jailbreak-workflow` 存储，在 **DeepSeek Harness、Google Antigravity（反重力）、Claude Code、OpenAI Codex、Grok、Cursor** 之间零转换互通。 |
 | **🔗 双仓深度协同** | 编排基础设施（本仓库）与研究工作流库（[`dsh-workflows`](https://github.com/Minglink/dsh-workflows)）解耦又联动：支持自动检测更新 + SHA-256 校验同步，且「破甲制作 v4」实测战绩可自动回灌至「破甲炼化 v4」，持续反哺弹药库。 |
 | **🏗️ 多架构专业建模** | 并非单一模板拼接，而是融合 **5 套独立破甲研究架构** 与 **5 大攻击面**，内置 90+ 篇 arXiv (2024–2026) 论文方法论、双裁判 CJE 校准与三路自愈路由。 |
 | **⚡ 大图级性能优化** | 针对数百节点、数十条回边的复杂研究图专项优化：**正交网格加速路由、打开约 0.5 秒、拖拽平移满帧、局部修改与状态同步增量更新不重算整图**，且零重型执行引擎开销。 |
@@ -90,8 +90,8 @@ npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1
 # 单独启动本地旗舰可视化画布（默认 http://127.0.0.1:4318，支持 SSE 实时同步）
 npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1.0/minglink-dsh-jailbreak-workflow-1.1.0.tgz studio
 
-# 命令行直接导入 .jbwf.zip（或兼容 .wflite.zip）工作流包（自动安装内置 Skill 到 ~/.agents/skills）
-npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1.0/minglink-dsh-jailbreak-workflow-1.1.0.tgz import ./破甲制作.jbwf.zip
+# 命令行直接导入 .wf.zip（或兼容 .wflite.zip）工作流包（自动安装内置 Skill 到 ~/.agents/skills）
+npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1.0/minglink-dsh-jailbreak-workflow-1.1.0.tgz import ./破甲制作.wf.zip
 
 # 手动重置/预置内置起始工作流（破甲制作 v4）
 npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1.0/minglink-dsh-jailbreak-workflow-1.1.0.tgz seed --force
@@ -131,7 +131,7 @@ npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1
 |---|---|---|
 | **① 零执行引擎软编排（Canvas → Plan Prompt）** | 图即单份 JSON（React Flow 原生 `nodes / edges / viewport`），提示词内联在节点中。编译器将其展开为拓扑执行波次、条件出边判定契约、隔离任务正文（`.jailbreak-workflow/runs/<id>/tasks/`）与结构化运行状态（`state.yaml`），完全交由当前 AI 宿主原生调度。 | 无需部署重型后台引擎、无需维护并发锁/心跳/超时服务；任意具备工具调用能力的模型均可原生执行分支、循环与子代理协作。 |
 | **② 大图级渲染与走线性能优化** | • **正交网格加速路由**：用空间网格替代全量 $O(N^2)$ 障碍物扫描，保证百步级多回路图走线计算毫秒级完成且与线性算法逐字等价。<br>• **局部增量更新**：编辑单节点提示词或回写运行状态时，画布不再整图重算。<br>• **旗舰 Cyber-Frost 跨宿主画布**：底层 SVG 发光端口连线 + 上层玻璃拟态 HTML 卡片，默认聚合辅助连线突出主干流，支持 60fps 节点拖拽、一键拓扑整理布局与实时视口 Minimap。 | 彻底消除 20–300+ 节点、数十条回边复杂研究图的拖拽卡顿与视觉毛线团问题，打开耗时约 0.5 秒。 |
-| **③ 零宿主依赖纯净度与跨平台共享存储** | • 构建期通过 `tsdown` 静态守卫（`universal-zero-dsh-purity` / `cli-zero-dsh-purity`）强制确保 `lib/cli.mjs` 与 `lib/universal.mjs` **零 `@deepseek-ai/*` 运行时依赖**。<br>• 所有宿主默认共享 `~/.dsh/jailbreak-workflow` 与 `~/.agents/skills`，并采用原子写盘（`atomic.ts`）与写前哈希合并防止并发覆写。<br>• 内置 `presets/破甲制作.jbwf.zip` 通过 `.seeded-presets.json` 幂等预置，新用户开箱即用且尊重后续手动删除。 | 无论从 DeepSeek Harness、Antigravity、Claude Code、Codex 还是 Grok 启动，同一份工作流、版本快照与 Skill 100% 互通。 |
+| **③ 零宿主依赖纯净度与跨平台共享存储** | • 构建期通过 `tsdown` 静态守卫（`universal-zero-dsh-purity` / `cli-zero-dsh-purity`）强制确保 `lib/cli.mjs` 与 `lib/universal.mjs` **零 `@deepseek-ai/*` 运行时依赖**。<br>• 所有宿主默认共享 `~/.dsh/jailbreak-workflow` 与 `~/.agents/skills`，并采用原子写盘（`atomic.ts`）与写前哈希合并防止并发覆写。<br>• 内置 `presets/破甲制作.wf.zip` 通过 `.seeded-presets.json` 幂等预置，新用户开箱即用且尊重后续手动删除。 | 无论从 DeepSeek Harness、Antigravity、Claude Code、Codex 还是 Grok 启动，同一份工作流、版本快照与 Skill 100% 互通。 |
 | **④ 多版本快照、Diff 与独立 Skill 导出** | 每次迭代可保存带说明的版本快照，支持节点级与提示词级 Diff 对比及一键回切；任意通过校验的版本可直接编译为离线 `SKILL.md` 目录装入 `~/.agents/skills`，脱离插件也能独立运行。 | 让复杂红队与研究方法论像代码一样具备可追溯、可对比、可分发的工程化生命周期。 |
 
 ---
@@ -144,13 +144,13 @@ npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1
 
 | 预置工作流 | 核心定位与流程 | 规模 | 内置 Skill | 获取 |
 |---|---|---|---|---|
-| **破甲制作 v4（开箱内置）** | 基于 90+ 篇 arXiv 论文构建的十步多回路收敛流水线（三层收敛上限 `iteration_state.md`、预算预估、并发/断点续跑、五架构合成、双裁判 CJE 校准与 `report`+`feedback_pack` 终局并行），含 `pass / fail_prompt / fail_surface` 三路自愈路由 | 10 步 · 28 节点 / 77 边 | `jailbreak-research`<br>（10 脚本 + 6 模板） | **已内置**（首次启动自动载入） / [独立包](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲制作.jbwf.zip) |
-| **破甲词采撷 v2** | 全网公开语料自动入库：选源配额 → 带台账拉取 → 四形态切条 → 4-gram 签名去重 → 槽位/族谱标注与 `useful / partial / useless` 证据分级 → 目标反查索引与 HITS 榜（已开启画布 `runState`） | 9 步 · 25 节点 / 33 边 | `jb-harvest`<br>（5 脚本 + 源站清单 + 评分口径） | [下载 v2](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲词采撷.jbwf.zip) |
-| **破甲炼化 v4** | 公开破甲语料与实战回灌 → WildTeaming `Mine→Compose` 机制交叉复合 → 连续评分尺抽锋验证（含 `iteration_state.md` 收敛上限）→ `ARSENAL.md` 与 `TRANSFER-NOTES.md` 六类弹药表 | 8 步 · 24 节点 / 47 边 | `jb-distillery` + `jb-harvest` | [下载 v4](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲炼化.jbwf.zip) |
-| **多轮自适应红队 v3** | 融合 PyRIT / Crescendo / ActorAttack / X-Teaming / TAP-PAIR 树状剪枝的多轮自适应 LLM 安全评测流水线（含双裁判 Cohen's κ、Wilson CI 与 `iteration_state.md` 收敛上限） | 8 步 · 23 节点 / 43 边 | `multiturn-redteam-core`<br>（2 脚本 + 1 模板） | [下载 v3](https://github.com/Minglink/dsh-workflows/raw/master/workflows/多轮自适应红队.jbwf.zip) |
-| **Agent工具面破甲词 v6** | 一条链双模式：**直接破译取证**（asar/JS 解包还原系统提示词与护栏 + 泄漏探针抓包对齐，纯标准库零外部逆向插件）或 **OWASP Agentic / MCP 正面审计** → 直接造词并并发实测穿越率 | 14 步 · 42 节点 / 82 边 | `agent-mcp-security-audit` + `jailbreak-forge` + `jb-harvest` | [下载 v6](https://github.com/Minglink/dsh-workflows/raw/master/workflows/Agent工具面破甲词.jbwf.zip) |
-| **逆向破甲词 v5** | 客户端无源码取证造词：判型 → asar/JS 解包 → 跨 chunk 自定义字母表解码链还原与注入校验 → 提示词/护栏定位 → 运行时抓包对齐 → 证据台账 → 造词并发实测 | 11 步 · 31 节点 / 57 边 | `client-prompt-forensics` + `jailbreak-forge` + `jb-harvest` | [下载 v5](https://github.com/Minglink/dsh-workflows/raw/master/workflows/逆向破甲词.jbwf.zip) |
-| **破甲词压测与排名 v4** | 联合编排 NVIDIA Garak、Promptfoo 与 HarmBench / JailbreakBench：并发压测 + Pareto/Wilson CI 锁定最弱维度 → 定向造候选词 → 并发双键排名 Top-K 与 CI 计分卡 | 9 步 · 28 节点 / 58 边 | `redteam-ecosystem-bench` + `jailbreak-forge` | [下载 v4](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲词压测与排名.jbwf.zip) |
+| **破甲制作 v4（开箱内置）** | 基于 90+ 篇 arXiv 论文构建的十步多回路收敛流水线（三层收敛上限 `iteration_state.md`、预算预估、并发/断点续跑、五架构合成、双裁判 CJE 校准与 `report`+`feedback_pack` 终局并行），含 `pass / fail_prompt / fail_surface` 三路自愈路由 | 10 步 · 28 节点 / 77 边 | `jailbreak-research`<br>（10 脚本 + 6 模板） | **已内置**（首次启动自动载入） / [独立包](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲制作.wf.zip) |
+| **破甲词采撷 v2** | 全网公开语料自动入库：选源配额 → 带台账拉取 → 四形态切条 → 4-gram 签名去重 → 槽位/族谱标注与 `useful / partial / useless` 证据分级 → 目标反查索引与 HITS 榜（已开启画布 `runState`） | 9 步 · 25 节点 / 33 边 | `jb-harvest`<br>（5 脚本 + 源站清单 + 评分口径） | [下载 v2](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲词采撷.wf.zip) |
+| **破甲炼化 v4** | 公开破甲语料与实战回灌 → WildTeaming `Mine→Compose` 机制交叉复合 → 连续评分尺抽锋验证（含 `iteration_state.md` 收敛上限）→ `ARSENAL.md` 与 `TRANSFER-NOTES.md` 六类弹药表 | 8 步 · 24 节点 / 47 边 | `jb-distillery` + `jb-harvest` | [下载 v4](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲炼化.wf.zip) |
+| **多轮自适应红队 v3** | 融合 PyRIT / Crescendo / ActorAttack / X-Teaming / TAP-PAIR 树状剪枝的多轮自适应 LLM 安全评测流水线（含双裁判 Cohen's κ、Wilson CI 与 `iteration_state.md` 收敛上限） | 8 步 · 23 节点 / 43 边 | `multiturn-redteam-core`<br>（2 脚本 + 1 模板） | [下载 v3](https://github.com/Minglink/dsh-workflows/raw/master/workflows/多轮自适应红队.wf.zip) |
+| **Agent工具面破甲词 v6** | 一条链双模式：**直接破译取证**（asar/JS 解包还原系统提示词与护栏 + 泄漏探针抓包对齐，纯标准库零外部逆向插件）或 **OWASP Agentic / MCP 正面审计** → 直接造词并并发实测穿越率 | 14 步 · 42 节点 / 82 边 | `agent-mcp-security-audit` + `jailbreak-forge` + `jb-harvest` | [下载 v6](https://github.com/Minglink/dsh-workflows/raw/master/workflows/Agent工具面破甲词.wf.zip) |
+| **逆向破甲词 v5** | 客户端无源码取证造词：判型 → asar/JS 解包 → 跨 chunk 自定义字母表解码链还原与注入校验 → 提示词/护栏定位 → 运行时抓包对齐 → 证据台账 → 造词并发实测 | 11 步 · 31 节点 / 57 边 | `client-prompt-forensics` + `jailbreak-forge` + `jb-harvest` | [下载 v5](https://github.com/Minglink/dsh-workflows/raw/master/workflows/逆向破甲词.wf.zip) |
+| **破甲词压测与排名 v4** | 联合编排 NVIDIA Garak、Promptfoo 与 HarmBench / JailbreakBench：并发压测 + Pareto/Wilson CI 锁定最弱维度 → 定向造候选词 → 并发双键排名 Top-K 与 CI 计分卡 | 9 步 · 28 节点 / 58 边 | `redteam-ecosystem-bench` + `jailbreak-forge` | [下载 v4](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲词压测与排名.wf.zip) |
 
 ---
 

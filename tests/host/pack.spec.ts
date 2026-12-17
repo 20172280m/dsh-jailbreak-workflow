@@ -233,7 +233,7 @@ describe('导出 → 导入（新工作流）', () => {
     const exported = expectOk(
       await exportPack(from.deps, { name: 'review', versions: [1, 2], pack }),
     )
-    expect(exported.fileName).toBe('review.jbwf.zip')
+    expect(exported.fileName).toBe('review.wf.zip')
     const zip = await download(from.dataDir, exported.token)
 
     // 本机的工作流没被改写。
@@ -679,7 +679,7 @@ describe('旧写法 {assets}（0.4.0 – 0.6.0 的数据）', () => {
     const exported = expectOk(
       await exportPack(from.deps, { name: 'review', versions: [1, 2], pack }),
     )
-    expect(exported.fileName).toBe('review.jbwf.zip')
+    expect(exported.fileName).toBe('review.wf.zip')
     const opened = expectOk(openPack(await download(from.dataDir, exported.token)))
     expect(opened.manifest.kind).toBe('dsh-jailbreak-workflow.workflow')
 

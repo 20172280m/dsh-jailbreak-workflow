@@ -207,7 +207,7 @@ function parseCatalogPayload(raw: unknown): CatalogWorkflowEntry[] | null {
         ? w.skills.filter((s): s is string => typeof s === 'string')
         : [],
       note: typeof w.note === 'string' ? w.note : '',
-      file: typeof w.file === 'string' ? w.file : `workflows/${name}.jbwf.zip`,
+      file: typeof w.file === 'string' ? w.file : `workflows/${name}.wf.zip`,
       downloadUrl,
       sha256,
       bytes: typeof w.bytes === 'number' ? w.bytes : 0,
@@ -233,7 +233,7 @@ async function fetchJsonWithEtag(
 ): Promise<FetchJsonResult> {
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json, application/json',
-    'User-Agent': `dsh-jailbreak-workflow/${currentVer || '1.3.0'}`,
+    'User-Agent': `dsh-jailbreak-workflow/${currentVer || '1.4.0'}`,
   }
   if (etag) headers['If-None-Match'] = etag
   try {
@@ -356,7 +356,7 @@ export async function checkUpdates(
 ): Promise<UpdateCheckResult> {
   const now = deps.now ?? Date.now
   const nowMs = now()
-  const currentVersion = deps.currentVersion ?? (pluginVersion() || '1.3.0')
+  const currentVersion = deps.currentVersion ?? (pluginVersion() || '1.4.0')
   const force = options.force === true
 
   if (!force && (deps.enabled === false || isDisabledByEnv())) {
@@ -491,7 +491,7 @@ async function downloadBoundedBytes(
   try {
     res = await fetchImpl(url, {
       method: 'GET',
-      headers: { 'User-Agent': `dsh-jailbreak-workflow/${currentVer || '1.3.0'}` },
+      headers: { 'User-Agent': `dsh-jailbreak-workflow/${currentVer || '1.4.0'}` },
       signal: AbortSignal.timeout(timeoutMs),
     })
   } catch (err) {
@@ -530,7 +530,7 @@ async function downloadBoundedBytes(
 }
 
 /**
- * 从官方 `catalog.json` 下载指定 `.jbwf.zip`，核验 SHA-256，并以非破坏性方式合并/安装到本机仓储。
+ * 从官方 `catalog.json` 下载指定 `.wf.zip`，核验 SHA-256，并以非破坏性方式合并/安装到本机仓储。
  */
 export async function installCatalogPack(
   deps: UpdateInstallDeps,
@@ -567,7 +567,7 @@ export async function installCatalogPack(
     }
   }
 
-  const currentVersion = deps.currentVersion ?? (pluginVersion() || '1.3.0')
+  const currentVersion = deps.currentVersion ?? (pluginVersion() || '1.4.0')
   const fetchImpl = deps.fetchImpl ?? fetch
   const downloaded = await downloadBoundedBytes(
     entry.downloadUrl,

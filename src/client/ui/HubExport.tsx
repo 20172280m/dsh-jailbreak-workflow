@@ -49,7 +49,7 @@ import { KIND_ICON, KIND_LABEL } from './resourceUi.ts'
 import { Segmented } from './Segmented.tsx'
 import ui from './ui.module.css'
 
-/** 导出成什么：工作流包（`.jbwf.zip`，导回破甲工作流）或 skill（不装插件也能用）。 */
+/** 导出成什么：工作流包（`.wf.zip`，导回破甲工作流）或 skill（不装插件也能用）。 */
 type ExportKind = 'pack' | 'skill'
 
 export interface PackScope {

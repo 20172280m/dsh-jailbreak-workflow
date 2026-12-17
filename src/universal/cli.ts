@@ -4,7 +4,7 @@
  * Commands:
  * - `dsh-workflow mcp`              Start stdio MCP Server (Antigravity / Claude Code / Codex / Grok)
  * - `dsh-workflow studio`           Start standalone local Visual Workflow Studio (HTTP + SSE)
- * - `dsh-workflow import <zip>`     Import a `.jbwf.zip` workflow pack + bundled Skills
+ * - `dsh-workflow import <zip>`     Import a `.wf.zip` workflow pack + bundled Skills
  * - `dsh-workflow sync-skills`      Install built-in authoring/run-state/board Skills to `~/.agents/skills`
  * - `dsh-workflow setup [host]`     Print ready-to-use setup instructions for Antigravity / Claude / Codex / Grok / DSH
  *
@@ -26,9 +26,9 @@ import { startStudioServer } from './studioServer.ts'
 import { desktopTrace } from './trace.ts'
 
 const RELEASE_TGZ_URL =
-  'https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.3.0/minglink-dsh-jailbreak-workflow-1.3.0.tgz'
+  'https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.4.0/minglink-dsh-jailbreak-workflow-1.4.0.tgz'
 const RELEASE_ZIP_URL =
-  'https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.3.0/dsh-jailbreak-workflow-local.zip'
+  'https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.4.0/dsh-jailbreak-workflow-local.zip'
 
 function parseArgs(argv: string[]): {
   command: string
@@ -93,8 +93,8 @@ Usage:
   dsh-workflow studio [--port <port>] [--host <host>] [--data-dir <dir>]
       Start the standalone local Visual Workflow Studio (HTTP + SSE live canvas).
 
-  dsh-workflow import <file.jbwf.zip> [--name <name>] [--merge] [--overwrite-skills]
-      Import a .jbwf.zip (or legacy .wflite.zip) workflow pack and install bundled Skills into ~/.agents/skills.
+  dsh-workflow import <file.wf.zip> [--name <name>] [--merge] [--overwrite-skills]
+      Import a .wf.zip (or legacy .jbwf.zip / .wflite.zip) workflow pack and install bundled Skills into ~/.agents/skills.
 
   dsh-workflow check-updates [--force] [--json]
       Check for new plugin releases and updates from a configured workflow catalog.
@@ -147,7 +147,7 @@ async function handleSetup(
         `${JSON.stringify(
           {
             name: '@minglink/dsh-jailbreak-workflow',
-            version: pluginVersion() || '1.3.0',
+            version: pluginVersion() || '1.4.0',
             type: 'module',
           },
           null,
@@ -446,7 +446,7 @@ async function main(): Promise<void> {
     case 'import': {
       const zipPath = positionals[0]
       if (!zipPath) {
-        console.error('Error: missing <file.jbwf.zip> argument')
+        console.error('Error: missing <file.wf.zip> argument')
         process.exit(1)
       }
       await runtime.ensureReady()

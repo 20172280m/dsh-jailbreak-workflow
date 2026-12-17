@@ -56,7 +56,7 @@ jobs:
           TGZ=$(ls "$RUNNER_TEMP"/*.tgz)
           echo "tarball: $TGZ"
           tar -tzf "$TGZ" > "$RUNNER_TEMP/list.txt"
-          if grep -Eq '(^|/)presets/|\.(jbwf|wflite)\.zip$|/(accounts|calls)\.json$' "$RUNNER_TEMP/list.txt"; then
+          if grep -Eq '(^|/)presets/|\.(wf|jbwf|wflite)\.zip$|/(accounts|calls)\.json$' "$RUNNER_TEMP/list.txt"; then
             echo '安装包中包含工作流或本机数据，拒绝发布'
             exit 1
           fi

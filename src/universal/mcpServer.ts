@@ -173,15 +173,15 @@ export function createUniversalMcpHandler(
     },
     {
       name: 'workflow_import_pack',
-      title: 'Import Workflow Pack (.jbwf.zip)',
+      title: 'Import Workflow Pack (.wf.zip)',
       description:
-        'Import a `.jbwf.zip` (or compatible `.wflite.zip`) workflow pack into the shared workflow store and install its bundled Skills into `~/.agents/skills`.',
+        'Import a `.wf.zip` (or legacy `.jbwf.zip` / `.wflite.zip`) workflow pack into the shared workflow store and install its bundled Skills into `~/.agents/skills`.',
       inputSchema: {
         type: 'object',
         properties: {
           path: {
             type: 'string',
-            description: 'Path to the `.jbwf.zip` workflow pack file on disk.',
+            description: 'Path to the `.wf.zip` workflow pack file on disk.',
           },
           name: {
             type: 'string',

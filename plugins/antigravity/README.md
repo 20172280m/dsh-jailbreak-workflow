@@ -8,10 +8,10 @@ Native Google Antigravity plugin bundle for `@minglink/dsh-jailbreak-workflow`.
 
 - **Native Side Pane & Sidebar Canvas**: `workflow_studio` renders as an Antigravity MCP App (`ui://dsh-workflow/studio.html`).
 - **Shared Storage with DeepSeek Harness**: Reads/writes `~/.dsh/jailbreak-workflow` and `~/.agents/skills` so workflows imported in DSH, Codex, Claude Code, or Antigravity stay 100% in sync.
-- **Full 17-Action Graph Engine**: Complete `jailbreak_workflow` tool parity + `.jbwf.zip` (and legacy `.wflite.zip`) import and standalone `SKILL.md` export.
+- **Full 17-Action Graph Engine**: Complete `jailbreak_workflow` tool parity + `.wf.zip` (and legacy `.wflite.zip`) import and standalone `SKILL.md` export.
 
 ## Install
 
 ```bash
-npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.3.0/minglink-dsh-jailbreak-workflow-1.3.0.tgz setup antigravity --install
+npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.4.0/minglink-dsh-jailbreak-workflow-1.4.0.tgz setup antigravity --install
 ```

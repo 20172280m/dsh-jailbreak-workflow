@@ -119,8 +119,8 @@ describe('host/update checker & verified pack sync', () => {
                 stepCount: 1,
                 skills: [],
                 note: 'v4',
-                file: 'workflows/reading-notes.jbwf.zip',
-                downloadUrl: 'https://github.com/example/catalog/raw/main/reading-notes.jbwf.zip',
+                file: 'workflows/reading-notes.wf.zip',
+                downloadUrl: 'https://github.com/example/catalog/raw/main/reading-notes.wf.zip',
                 sha256: 'a'.repeat(64),
                 bytes: 1000,
                 updatedAt: '2026-12-09T00:00:00Z',
@@ -288,7 +288,7 @@ describe('host/update checker & verified pack sync', () => {
     }
     const presetBytes = Buffer.from(zipSync(files))
     const presetSha = createHash('sha256').update(presetBytes).digest('hex')
-    const packUrl = 'https://github.com/example/catalog/raw/main/reading-notes.jbwf.zip'
+    const packUrl = 'https://github.com/example/catalog/raw/main/reading-notes.wf.zip'
 
     const makeFetch = (opts: { sha: string; url: string }): typeof fetch => {
       return async (input) => {
@@ -309,7 +309,7 @@ describe('host/update checker & verified pack sync', () => {
                   stepCount: 1,
                   skills: [],
                   note: 'v4',
-                  file: 'workflows/reading-notes.jbwf.zip',
+                  file: 'workflows/reading-notes.wf.zip',
                   downloadUrl: opts.url,
                   sha256: opts.sha,
                   bytes: presetBytes.length,
@@ -343,7 +343,7 @@ describe('host/update checker & verified pack sync', () => {
         packDeps,
         catalogUrl,
         currentVersion: '1.1.0',
-        fetchImpl: makeFetch({ sha: presetSha, url: 'https://evil.example.com/fake.jbwf.zip' }),
+        fetchImpl: makeFetch({ sha: presetSha, url: 'https://evil.example.com/fake.wf.zip' }),
         ttlMs: 0,
       },
       { name: 'reading-notes' },

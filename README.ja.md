@@ -41,7 +41,7 @@
 > [!IMPORTANT]
 > **一度の設計であらゆる AI ホストに対応 + すぐに使える標準パック + 自動更新**：
 > - **クロスホスト統一ランタイム**：**DeepSeek Harness ネイティブプラグイン**、**標準 stdio MCP サーバー（Antigravity ネイティブ Sidecar + SEP-1865 MCP App 対応）**、および **Cyber-Frost ローカルリアルタイム Web Studio（HTTP + SSE）** を 1 つのパッケージで提供。すべて `~/.dsh/jailbreak-workflow` と `~/.agents/skills` を共有します。
-> - **初回起動ですぐ使える `破甲制作 v4` + SHA-256 検証付き自動更新**：初回起動時に [presets/破甲制作.jbwf.zip](./presets/破甲制作.jbwf.zip) と `jailbreak-research` Skill を自動配置。さらに `v1.1.0` 以降は、本体リリースと **[Minglink/dsh-workflows](https://github.com/Minglink/dsh-workflows)** の公式 7 パックを自動検出し、SHA-256 検証付きで非破壊マージ同期できます。
+> - **初回起動ですぐ使える `破甲制作 v4` + SHA-256 検証付き自動更新**：初回起動時に [presets/破甲制作.wf.zip](./presets/破甲制作.wf.zip) と `jailbreak-research` Skill を自動配置。さらに `v1.1.0` 以降は、本体リリースと **[Minglink/dsh-workflows](https://github.com/Minglink/dsh-workflows)** の公式 7 パックを自動検出し、SHA-256 検証付きで非破壊マージ同期できます。
 
 ---
 
@@ -49,7 +49,7 @@
 
 | 項目 | `dsh-jailbreak-workflow` を選ぶ理由 |
 |---|---|
-| **🌐 全 AI ホスト共通基盤** | 単一の `.jbwf.zip` 形式（従来の `.wflite.zip` インポートも互換対応）と共通ストア `~/.dsh/jailbreak-workflow` により、**DeepSeek Harness・Google Antigravity・Claude Code・OpenAI Codex・Grok・Cursor** 間で変換なしにそのまま共有できます。 |
+| **🌐 全 AI ホスト共通基盤** | 単一の `.wf.zip` 形式（従来の `.wflite.zip` インポートも互換対応）と共通ストア `~/.dsh/jailbreak-workflow` により、**DeepSeek Harness・Google Antigravity・Claude Code・OpenAI Codex・Grok・Cursor** 間で変換なしにそのまま共有できます。 |
 | **🔄 二層自動更新 & SHA-256 同期** | プラグイン本体の GitHub Release 更新と、公式 7 ワークフローパック（`catalog.json`）のバージョン差分を 6 時間キャッシュ＋ETag 304 で軽量検知。SHA-256 整合性検証のうえ既存ワークフローへ非破壊マージ（自作バージョンを保持）します。 |
 | **🏗️ 90 本以上の arXiv 論文に基づく体系化** | 単発プロンプトの試行錯誤ではなく、**5 つの研究アーキテクチャ** × **5 つの評価サーフェス**を構造化。二重ジャッジ CJE 校正、`iteration_state.md` 収束上限、3 方向自己修復ルーティングを標準装備しています。 |
 | **⚡ 数百〜千規模のワークフローに耐える高速設計** | 空間グリッド加速の直交ルーティング、4096 項目 stat/SHA-256 LRU キャッシュ（`edgeCount` 同梱で N+1 読込を排除）、64 項目プレビューコンパイル LRU、および rAF 合フレーム 60fps 独立 Studio により大規模グラフでも軽快に動作します。 |
@@ -82,8 +82,8 @@ npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1
 # ローカル Cyber-Frost ビジュアル Studio を単独起動（既定 http://127.0.0.1:4318）
 npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1.0/minglink-dsh-jailbreak-workflow-1.1.0.tgz studio
 
-# .jbwf.zip（または互換 .wflite.zip）パックをインポート（同梱 Skill を ~/.agents/skills へ自動配置）
-npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1.0/minglink-dsh-jailbreak-workflow-1.1.0.tgz import ./破甲制作.jbwf.zip
+# .wf.zip（または互換 .wflite.zip）パックをインポート（同梱 Skill を ~/.agents/skills へ自動配置）
+npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1.0/minglink-dsh-jailbreak-workflow-1.1.0.tgz import ./破甲制作.wf.zip
 
 # 内蔵スターターワークフロー（破甲制作 v4）を再配置
 npx -y https://github.com/Minglink/dsh-jailbreak-workflow/releases/download/v1.1.0/minglink-dsh-jailbreak-workflow-1.1.0.tgz seed --force
@@ -132,13 +132,13 @@ DeepSeek Harness 対応バージョン：`0.2.0` / `0.2.1` / `0.2.2+`（rc / bet
 
 | 公式ワークフロー | 役割とパイプライン構成 | 規模 | 同梱 Skill | 入手方法 |
 |---|---|---|---|---|
-| **破甲制作 v4（標準内蔵）** | 90+ arXiv 論文に基づく 10 段階マルチループ収束評価（`iteration_state.md` 3 層上限、コスト見積もり、並列/チェックポイント再実行、`report`+`feedback_pack` 並列出力、`pass / fail_prompt / fail_surface` 3 方向自己修復） | 10 ステップ · 28 ノード / 77 エッジ | `jailbreak-research`<br>（10 スクリプト + 6 テンプレート） | **標準内蔵**（自動配置） / [単体パック](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲制作.jbwf.zip) |
-| **破甲词采撷 v2** | 公開コーパス自動収集：ソース配分 → レート制御収集 → 4 形態分割 → 4-gram 重複排除 → スロット/系統ラベリング（`useful / partial / useless` 判定）→ HITS ランキング（ライブ `runState` 対応） | 9 ステップ · 25 ノード / 33 エッジ | `jb-harvest`<br>（5 スクリプト + ソース一覧 + 採点基準） | [v2 をダウンロード](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲词采撷.jbwf.zip) |
-| **破甲炼化 v4** | 公開コーパスと実測フィードバック（`transfer_back.md`）→ WildTeaming `Mine→Compose` 合成 → 収束上限付き連続スコア検証 → `ARSENAL.md` & `TRANSFER-NOTES.md` 生成 | 8 ステップ · 24 ノード / 47 エッジ | `jb-distillery` + `jb-harvest` | [v4 をダウンロード](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲炼化.jbwf.zip) |
-| **多轮自适应红队 v3** | Microsoft PyRIT / Crescendo / ActorAttack / X-Teaming / TAP-PAIR ツリー枝刈りを統合したマルチターン適応型安全性評価（二重ジャッジ Cohen's κ・Wilson CI・収束上限） | 8 ステップ · 23 ノード / 43 エッジ | `multiturn-redteam-core`<br>（2 スクリプト + 1 テンプレート） | [v3 をダウンロード](https://github.com/Minglink/dsh-workflows/raw/master/workflows/多轮自适应红队.jbwf.zip) |
-| **Agent工具面破甲词 v6** | 1 本のチェーンで 2 モード対応：クライアント直接抽出（純標準ライブラリによる asar/JS 復元＋リーク検証）または OWASP Agentic / MCP サーフェス監査 → 合成・並列ベンチマーク | 14 ステップ · 42 ノード / 82 エッジ | `agent-mcp-security-audit` + `jailbreak-forge` + `jb-harvest` | [v6 をダウンロード](https://github.com/Minglink/dsh-workflows/raw/master/workflows/Agent工具面破甲词.jbwf.zip) |
-| **逆向破甲词 v5** | ソース非公開クライアント向けプロンプト解析：判別 → asar/JS 展開 → クロスチャンク復号チェーン復元 → プロンプト/ガードレール特定 → 実通信差分照合 → 合成・並列計測 | 11 ステップ · 31 ノード / 57 エッジ | `client-prompt-forensics` + `jailbreak-forge` + `jb-harvest` | [v5 をダウンロード](https://github.com/Minglink/dsh-workflows/raw/master/workflows/逆向破甲词.jbwf.zip) |
-| **破甲词压测与排名 v4** | NVIDIA Garak / Promptfoo / HarmBench / JailbreakBench を統合オーケストレーション：Pareto + Wilson CI で最弱次元を特定 → 候補生成 → 並列デュアルキー Top-K ランキング | 9 ステップ · 28 ノード / 58 エッジ | `redteam-ecosystem-bench` + `jailbreak-forge` | [v4 をダウンロード](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲词压测与排名.jbwf.zip) |
+| **破甲制作 v4（標準内蔵）** | 90+ arXiv 論文に基づく 10 段階マルチループ収束評価（`iteration_state.md` 3 層上限、コスト見積もり、並列/チェックポイント再実行、`report`+`feedback_pack` 並列出力、`pass / fail_prompt / fail_surface` 3 方向自己修復） | 10 ステップ · 28 ノード / 77 エッジ | `jailbreak-research`<br>（10 スクリプト + 6 テンプレート） | **標準内蔵**（自動配置） / [単体パック](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲制作.wf.zip) |
+| **破甲词采撷 v2** | 公開コーパス自動収集：ソース配分 → レート制御収集 → 4 形態分割 → 4-gram 重複排除 → スロット/系統ラベリング（`useful / partial / useless` 判定）→ HITS ランキング（ライブ `runState` 対応） | 9 ステップ · 25 ノード / 33 エッジ | `jb-harvest`<br>（5 スクリプト + ソース一覧 + 採点基準） | [v2 をダウンロード](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲词采撷.wf.zip) |
+| **破甲炼化 v4** | 公開コーパスと実測フィードバック（`transfer_back.md`）→ WildTeaming `Mine→Compose` 合成 → 収束上限付き連続スコア検証 → `ARSENAL.md` & `TRANSFER-NOTES.md` 生成 | 8 ステップ · 24 ノード / 47 エッジ | `jb-distillery` + `jb-harvest` | [v4 をダウンロード](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲炼化.wf.zip) |
+| **多轮自适应红队 v3** | Microsoft PyRIT / Crescendo / ActorAttack / X-Teaming / TAP-PAIR ツリー枝刈りを統合したマルチターン適応型安全性評価（二重ジャッジ Cohen's κ・Wilson CI・収束上限） | 8 ステップ · 23 ノード / 43 エッジ | `multiturn-redteam-core`<br>（2 スクリプト + 1 テンプレート） | [v3 をダウンロード](https://github.com/Minglink/dsh-workflows/raw/master/workflows/多轮自适应红队.wf.zip) |
+| **Agent工具面破甲词 v6** | 1 本のチェーンで 2 モード対応：クライアント直接抽出（純標準ライブラリによる asar/JS 復元＋リーク検証）または OWASP Agentic / MCP サーフェス監査 → 合成・並列ベンチマーク | 14 ステップ · 42 ノード / 82 エッジ | `agent-mcp-security-audit` + `jailbreak-forge` + `jb-harvest` | [v6 をダウンロード](https://github.com/Minglink/dsh-workflows/raw/master/workflows/Agent工具面破甲词.wf.zip) |
+| **逆向破甲词 v5** | ソース非公開クライアント向けプロンプト解析：判別 → asar/JS 展開 → クロスチャンク復号チェーン復元 → プロンプト/ガードレール特定 → 実通信差分照合 → 合成・並列計測 | 11 ステップ · 31 ノード / 57 エッジ | `client-prompt-forensics` + `jailbreak-forge` + `jb-harvest` | [v5 をダウンロード](https://github.com/Minglink/dsh-workflows/raw/master/workflows/逆向破甲词.wf.zip) |
+| **破甲词压测与排名 v4** | NVIDIA Garak / Promptfoo / HarmBench / JailbreakBench を統合オーケストレーション：Pareto + Wilson CI で最弱次元を特定 → 候補生成 → 並列デュアルキー Top-K ランキング | 9 ステップ · 28 ノード / 58 エッジ | `redteam-ecosystem-bench` + `jailbreak-forge` | [v4 をダウンロード](https://github.com/Minglink/dsh-workflows/raw/master/workflows/破甲词压测与排名.wf.zip) |
 
 ---
 

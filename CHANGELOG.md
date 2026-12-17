@@ -2,6 +2,14 @@
 
 格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.4.0] - 2026-12-17
+
+升级保留本机已有工作流、版本、模型配置与实例记录；导入端继续兼容旧版 `.jbwf.zip` 与 `.wflite.zip` 工作流包。
+
+### Changed
+
+- 工作流导出包后缀统一调整为 `.wf.zip`（替代 `.jbwf.zip`），并同步更新官方工作流库 `Minglink/dsh-workflows` 全部 7 套工作流与清单。
+
 ## [1.3.0] - 2026-12-16
 
 升级保留本机已有工作流、版本、模型配置与实例记录，无需迁移。

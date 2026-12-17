@@ -2,7 +2,7 @@
  * Universal Host-Agnostic Workflow Runtime.
  *
  * Powers DeepSeek Harness, Google Antigravity, Claude Code, OpenAI Codex, Grok,
- * and any MCP-compatible AI agent using the exact same `.jbwf.zip` (and legacy `.wflite.zip`), JSON graph,
+ * and any MCP-compatible AI agent using the exact same `.wf.zip` (and legacy `.jbwf.zip` / `.wflite.zip`), JSON graph,
  * `state.yaml`, and `~/.agents/skills` infrastructure — with zero `@deepseek-ai/*`
  * runtime dependencies.
  *

@@ -10,7 +10,7 @@ sidebar:
 | Also has this plugin installed | Export as a workflow package, which keeps the canvas and versions. |
 | Does not have the plugin, or uses another agent | Export as a skill. |
 
-A workflow can be exported as `<workflow name>.jbwf.zip`, containing the selected versions plus any files, folders, skills and memories you choose to bring. Import it on another machine to use it.
+A workflow can be exported as `<workflow name>.wf.zip`, containing the selected versions plus any files, folders, skills and memories you choose to bring. Import it on another machine to use it.
 
 ## Export
 
@@ -36,7 +36,7 @@ A package is at most 200 MB and 5000 files, excluding `.git`, `node_modules` and
 
 ## Import
 
-On the **Workflows** page, click **Import** and choose a file, or drag a `.jbwf.zip` onto the page. A list is shown first, and nothing is written until you confirm.
+On the **Workflows** page, click **Import** and choose a file, or drag a `.wf.zip` onto the page. A list is shown first, and nothing is written until you confirm.
 
 | Part | Content |
 |---|---|

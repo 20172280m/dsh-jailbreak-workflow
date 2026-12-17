@@ -1,7 +1,7 @@
 /**
  * dsh-jailbreak-workflow — 工作流包（导入导出）的格式与线格式。
  *
- * 一个包 = 一个 zip（`<图名>.jbwf.zip`），里面一层同名目录：
+ * 一个包 = 一个 zip（`<图名>.wf.zip`），里面一层同名目录：
  *
  * ```
  * <图名>/
@@ -32,7 +32,7 @@ export const PACK_KIND = 'dsh-jailbreak-workflow.workflow'
 const LEGACY_PACK_KINDS: ReadonlySet<string> = new Set(['dsh-workflow-lite.workflow'])
 
 /** 包文件的后缀。 */
-export const PACK_SUFFIX = '.jbwf.zip'
+export const PACK_SUFFIX = '.wf.zip'
 
 /** 一个包里所有文件解压后的总大小上限。 */
 export const PACK_MAX_BYTES = 200 * 1024 * 1024
